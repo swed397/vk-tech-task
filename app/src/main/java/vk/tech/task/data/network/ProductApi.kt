@@ -3,6 +3,7 @@ package vk.tech.task.data.network
 import retrofit2.http.GET
 import retrofit2.http.Path
 import retrofit2.http.Query
+import vk.tech.task.data.network.model.CategoryRs
 import vk.tech.task.data.network.model.ProductsRs
 
 interface ProductApi {
@@ -21,7 +22,7 @@ interface ProductApi {
     ): ProductsRs
 
     @GET("products/categories")
-    suspend fun getCategories(): List<String>
+    suspend fun getCategories(): List<CategoryRs>
 
     @GET("products/category/{category}")
     suspend fun getProductsByCategory(

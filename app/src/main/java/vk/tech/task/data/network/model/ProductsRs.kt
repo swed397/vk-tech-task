@@ -14,7 +14,7 @@ data class ProductsRs(
     val skip: Long,
 
     @SerializedName("limit")
-    val limit: Long
+    val limit: Long,
 )
 
 data class ProductInfoRs(
@@ -29,7 +29,7 @@ data class ProductInfoRs(
     val description: String? = null,
 
     @SerializedName("price")
-    val price: Long? = null,
+    val price: Double? = null,
 
     @SerializedName("discountPercentage")
     val discountPercentage: Double? = null,
@@ -47,5 +47,17 @@ data class ProductInfoRs(
     val imgUrl: String? = null,
 
     @SerializedName("images")
-    val imagesList: List<String>?
+    val imagesList: List<String>?,
+)
+
+data class CategoryRs(
+
+    @SerializedName("slug")
+    val slug: String? = null,
+
+    @SerializedName("name")
+    val name: String? = null,
+
+    @SerializedName("url")
+    val url: String? = null,
 )

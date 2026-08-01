@@ -26,7 +26,7 @@ fun ProductsList(
     showLoadingProgressBar: Boolean = false,
     onClickItemEvent: (Long) -> Unit = {},
     onListEndEvent: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyListState()
 

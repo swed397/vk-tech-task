@@ -17,7 +17,7 @@ class SearchByQueryUsecase @Inject constructor() {
             repo.getAllProductsPaging()
 
         return if (selectedCategory != null) {
-            data.filter { it.category == selectedCategory }
+            data.filter { it.category.contains(selectedCategory) }
         } else {
             data
         }

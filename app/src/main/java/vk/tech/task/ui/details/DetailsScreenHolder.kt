@@ -46,7 +46,7 @@ fun DetailsScreenHolder(productId: Long, onNavigateBack: () -> Unit = {}) {
 private fun DetailsScreen(
     state: DetailsScreenUiState,
     obtainEvent: (DetailsScreenUiEvent) -> Unit,
-    onNavigateBack: () -> Unit
+    onNavigateBack: () -> Unit,
 ) {
     when (state) {
         is DetailsScreenUiState.Content -> MainScreen(
@@ -69,7 +69,7 @@ private fun DetailsScreen(
 private fun MainScreen(
     productState: DetailsScreenUiState.Content,
     onClickItem: (Int) -> Unit,
-    onNavigateBack: () -> Unit
+    onNavigateBack: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -116,7 +116,7 @@ private fun DetailsScreenContentPreview() {
         id = 1,
         title = "Test",
         description = "Test",
-        price = 0,
+        price = 0.0,
         discountPercentage = 0.0,
         rating = 0.0,
         brand = "brand",

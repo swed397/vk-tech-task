@@ -1,47 +1,93 @@
-# Задача:
-Написать приложение, отображающее вывод товаров, используя данные из https://dummyjson.com/products.
-Приложение должно подгружать данные из интернета, кэширование не требуется.
-Обязательно реализовать отображение полей title, description и thumbnail. Дизайн можно выбрать на свое усмотрение, но реализация должна соответствовать material guidelines. 
-Данные необходимо загружать страницами по 20 штук (управляется query параметрами skip и limit. Например, /products? skip=40&limit=20 выведет 20 продуктов, начиная с 41-го). 
-Использование сторонних библиотек не воспрещается, но оно должно быть обоснованным.
+# vk-tech-task
 
-### Рекомендации:
-Для написания использовать kotlin (предпочтительнее) или java, для верстки можно использовать Android views (xml) или compose, 
-для асинхронного выполнения можно использовать rxjava (на проекте более распространена именно она) или coroutines, для загрузки картинок — Glide,
-Fresco или любую другую библиотеку на свое усмотрение.
+## Назначение проекта
 
-### Дополнительно:
-Можно поддержать функционал, например:
-1. Отображениедополнительныхполей (например, цен или остальных изображений товара).
-2. Переходнаэкрантовара.
-3. Поиск(каклокальный,такичерезбэкенд, с помощью запроса /products/search?q= <запрос>).
-4. Сортировкапокатегориям(информацию о категориях можно получить через запрос /products/categories, список товаров в категории через /products/category/<категория>).
-Обращаем внимание, что это дополнительный функционал. В первую очередь будет оцениваться проработка обязательной части. Например, приложение с дополнительным функционалом, но вылетающее при получении сетевой ошибки на запрос /products будет оценено ниже,
-чем приложение без дополнительного функционала, но с корректной обработкой ошибок.
+Android-приложение для просмотра каталога товаров с использованием публичного API [dummyjson.com](https://dummyjson.com/products). Приложение реализует:
 
-# Realisation
+- постраничную загрузку списка товаров (по 20 штук за запрос, через параметры `skip`/`limit` — см. `app/src/main/java/vk/tech/task/data/network/ProductApi.kt`);
+- отображение карточки товара в списке (название, категория, изображение — см. `ProductPreviewUiModel.kt`);
+- переход на экран деталей товара с полной информацией (описание, цена, скидка, рейтинг, бренд, категория, галерея изображений — см. `ui/details/`);
+- поиск товаров по текстовому запросу через бэкенд-эндпоинт `products/search`;
+- фильтрацию списка по категории через эндпоинты `products/categories` и `products/category/{category}`.
 
-### Stack
-- Kotlin
-- Coroutines
-- Flow
-- Retrofit
-- Compose
-- Clean arch
-- Dagger2
-- MVI
+Все данные загружаются из сети при каждом запуске; локальное хранение или кэширование данных в коде не реализовано (подробнее — в `ARCHITECTURE.md`, раздел «Локальное хранение данных»).
 
-### Screenshots
-<img width="297" alt="image" src="https://github.com/swed397/vk-tech-task/assets/28994194/363c89ec-5fb0-48b5-b3f6-e3d028acb2a1">
-<img width="299" alt="image" src="https://github.com/swed397/vk-tech-task/assets/28994194/55156a4c-69d9-428f-b943-fb146e0dc4ee">
-<img width="303" alt="image" src="https://github.com/swed397/vk-tech-task/assets/28994194/4e4cd200-b4f4-47c6-800c-4e9f5f00328c">
-<img width="303" alt="image" src="https://github.com/swed397/vk-tech-task/assets/28994194/ed5d0b79-ab5d-4a64-a01d-0c479ee5b123">
-<img width="301" alt="image" src="https://github.com/swed397/vk-tech-task/assets/28994194/182a3dc9-1c1f-45aa-975d-56feb6e58eb5">
-<img width="297" alt="image" src="https://github.com/swed397/vk-tech-task/assets/28994194/6fbf12fd-6a55-49d7-b4e4-f714224a4cfe">
+## Стек технологий
 
-### Demonstration
-https://github.com/swed397/vk-tech-task/assets/28994194/09aacd32-9692-4d3f-91d8-733aa33a1789
-https://github.com/swed397/vk-tech-task/assets/28994194/5ab93356-20e0-435a-8a26-62fb9740d269
-https://github.com/swed397/vk-tech-task/assets/28994194/74243a88-ea3a-465f-a532-1d548acfebf9
+На основе зависимостей `app/build.gradle.kts`:
 
+- **Kotlin** — язык разработки (`org.jetbrains.kotlin.android` 1.9.0).
+- **Jetpack Compose** — декларативный UI (`compose-bom` 2023.08.00, `ui`, `ui-graphics`, `ui-tooling-preview`, `material3`), `kotlinCompilerExtensionVersion` 1.5.1.
+- **Coroutines / Flow** — асинхронность и реактивные состояния (`StateFlow`/`SharedFlow` в ViewModel'ях, отдельная зависимость `kotlinx-coroutines` в файле не указана явно — предоставляется транзитивно через `lifecycle-viewmodel-compose`).
+- **Retrofit 2.9.0** + **converter-gson** — HTTP-клиент и десериализация JSON.
+- **OkHttp 4.12.0** + **logging-interceptor** — сетевой стек и логирование запросов.
+- **Dagger 2 (2.48.1)** — dependency injection (без Hilt), `kotlin-kapt` для генерации кода.
+- **Navigation Compose 2.7.7** — навигация между экранами.
+- **Coil (coil-compose) 2.2.2** — загрузка изображений.
+- **AndroidX**: `core-ktx` 1.12.0, `lifecycle-runtime-ktx` 2.7.0, `lifecycle-viewmodel-compose` 2.7.0, `activity-compose` 1.8.2.
+- **Тестирование**: JUnit 4.13.2, `androidx.test.ext:junit` 1.1.5, Espresso 3.5.1, `ui-test-junit4`, `ui-tooling`/`ui-test-manifest` (debug-зависимости).
 
+Архитектурный подход — Clean Architecture (слои `data`/`domain`/`ui`) с паттерном MVI на уровне ViewModel. Подробности — в `ARCHITECTURE.md`.
+
+## Требования для запуска
+
+- **Android Studio** (для комфортной разработки; не является строгим требованием для одной лишь сборки через Gradle).
+- **Android SDK**: `compileSdk` и `targetSdk` = 34, `minSdk` = 24 (см. `app/build.gradle.kts`). Соответствующая платформа SDK 34 должна быть установлена.
+- **Устройство или эмулятор** с Android API 24+.
+- **JDK**: в проекте задана только `sourceCompatibility`/`targetCompatibility` = `JavaVersion.VERSION_1_8` и `kotlinOptions.jvmTarget = "1.8"`; конкретная версия JDK для тулчейна сборки (например, JDK 17 для AGP 8.2) в конфигурации проекта не указана — определяется окружением/настройками Android Studio. Однозначно определить требуемую версию JDK из кода репозитория невозможно.
+- **Gradle**: устанавливать отдельно не требуется — используется Gradle Wrapper, версия зафиксирована в `gradle/wrapper/gradle-wrapper.properties` (Gradle 8.2), плагин `com.android.application` версии 8.2.2.
+- **Интернет-соединение** — обязательно для работы приложения (используется разрешение `android.permission.INTERNET`, локального режима без сети нет).
+
+## Команды сборки
+
+Через Gradle Wrapper из корня репозитория:
+
+```bash
+# Сборка debug-APK
+./gradlew assembleDebug
+
+# Сборка release-APK
+./gradlew assembleRelease
+
+# Установка debug-сборки на подключённое устройство/эмулятор
+./gradlew installDebug
+
+# Запуск unit-тестов (app/src/test)
+./gradlew test
+
+# Запуск инструментальных тестов (app/src/androidTest, требуется подключённое устройство/эмулятор)
+./gradlew connectedAndroidTest
+
+# Полная сборка модуля со всеми проверками
+./gradlew build
+```
+
+Отдельного CI/CD-пайплайна (GitHub Actions, GitLab CI и т.п.) в репозитории не обнаружено.
+
+## Структура проекта
+
+Проект состоит из единственного Gradle-модуля `app` (см. `settings.gradle.kts`). Пакет `vk.tech.task`:
+
+```
+app/src/main/java/vk/tech/task/
+├── App.kt                     # Application-класс, инициализация Dagger-компонента
+├── data/
+│   └── network/                # Реализация репозитория и работа с Retrofit API
+├── domain/
+│   ├── mapper/                 # Маппинг сетевых DTO в доменные модели
+│   ├── model/                  # Доменные модели (ProductModel)
+│   ├── repo/                   # Интерфейс репозитория (NetworkRepo)
+│   └── usecase/                # Use case'ы (пагинация, поиск, выбор категории)
+├── di/
+│   ├── components/              # Dagger-компонент приложения
+│   └── modules/                 # Dagger-модули (сеть, репозиторий)
+├── ui/
+│   ├── MainActivity.kt          # Точка входа, хост навигации Compose
+│   ├── nav/                     # Маршруты экранов
+│   ├── theme/                   # Material 3 тема, общие компоненты (ErrorScreen)
+│   ├── list/                    # Экран списка товаров (Holder/ViewModel/State/Events + components)
+│   └── details/                 # Экран деталей товара (Holder/ViewModel/State/Events + components)
+└── util/                        # Вспомогательные функции (обработка ошибок корутин)
+```
+
+Подробное описание слоёв, пакетов, DI, навигации и потоков данных — в `ARCHITECTURE.md`.

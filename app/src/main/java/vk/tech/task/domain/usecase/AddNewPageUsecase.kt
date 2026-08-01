@@ -11,7 +11,7 @@ class AddNewPageUsecase @Inject constructor() {
         repo: NetworkRepo,
         items: List<ProductPreviewUiModel>,
         query: String,
-        selectedCategory: String?
+        selectedCategory: String?,
     ): List<ProductModel> {
         val data = if (query.isEmpty()) {
             repo.getNewPage(skipValue = items.size.toLong())
@@ -21,10 +21,10 @@ class AddNewPageUsecase @Inject constructor() {
                 query = query
             )
         }
-        if (selectedCategory.isNullOrEmpty().not()) {
-            data.filter { it.category == selectedCategory }
+        return if (!selectedCategory.isNullOrEmpty()) {
+            data.filter { it.category.contains(selectedCategory) }
+        } else {
+            data
         }
-
-        return data
     }
 }
