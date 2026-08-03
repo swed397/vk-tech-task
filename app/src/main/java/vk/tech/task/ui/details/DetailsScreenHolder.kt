@@ -1,16 +1,24 @@
 package vk.tech.task.ui.details
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -52,7 +60,8 @@ private fun DetailsScreen(
         is DetailsScreenUiState.Content -> MainScreen(
             productState = state,
             onNavigateBack = onNavigateBack,
-            onClickItem = { obtainEvent.invoke(DetailsScreenUiEvent.ShowNewImage(itemIndex = it)) }
+            onClickItem = { obtainEvent.invoke(DetailsScreenUiEvent.ShowNewImage(itemIndex = it)) },
+            onToggleFavorite = { obtainEvent.invoke(DetailsScreenUiEvent.ToggleFavorite) }
         )
 
         is DetailsScreenUiState.Error -> ErrorScreen(onClickButton = {
@@ -70,6 +79,7 @@ private fun MainScreen(
     productState: DetailsScreenUiState.Content,
     onClickItem: (Int) -> Unit,
     onNavigateBack: () -> Unit,
+    onToggleFavorite: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -77,7 +87,20 @@ private fun MainScreen(
             .padding(top = 10.dp)
             .verticalScroll(state = rememberScrollState())
     ) {
-        BackNav(onNavigateBack = onNavigateBack)
+        Row(
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            BackNav(onNavigateBack = onNavigateBack)
+            IconButton(onClick = onToggleFavorite) {
+                Icon(
+                    imageVector = if (productState.isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                    contentDescription = "favorite",
+                    tint = if (productState.isFavorite) Color.Red else Color.Gray
+                )
+            }
+        }
 
         Text(
             text = productState.item.title,

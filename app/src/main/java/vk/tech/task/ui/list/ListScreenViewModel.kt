@@ -8,7 +8,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import vk.tech.task.domain.repo.FavoritesRepo
 import vk.tech.task.domain.repo.NetworkRepo
 import vk.tech.task.domain.usecase.AddNewPageUsecase
 import vk.tech.task.domain.usecase.SearchByQueryUsecase
@@ -18,6 +20,7 @@ import vk.tech.task.util.runSuspendCatching
 
 class ListScreenViewModel @AssistedInject constructor(
     private val networkRepo: NetworkRepo,
+    private val favoritesRepo: FavoritesRepo,
     private val uiMapper: ListUiMapper,
     private val addNewPageUsecase: AddNewPageUsecase,
     private val searchByQueryUsecase: SearchByQueryUsecase,
@@ -30,7 +33,10 @@ class ListScreenViewModel @AssistedInject constructor(
     private val _actions = MutableSharedFlow<ListScreenUiAction>()
     val actions: Flow<ListScreenUiAction> = _actions
 
+    private var favoriteIds: Set<Long> = emptySet()
+
     init {
+        observeFavorites()
         init()
     }
 
@@ -40,7 +46,32 @@ class ListScreenViewModel @AssistedInject constructor(
             is ListUiEvent.NavigateToProductDetails -> navigateToProductDetails(productId = event.productId)
             is ListUiEvent.SearchByQuery -> searchByQuery(event.query)
             is ListUiEvent.SelectCategory -> selectCategory(event.category)
+            is ListUiEvent.ToggleFavorite -> toggleFavorite(event.productId)
             is ListUiEvent.Reload -> init()
+        }
+    }
+
+    private fun observeFavorites() {
+        viewModelScope.launch {
+            favoritesRepo.observeFavoriteIds().collect { ids ->
+                favoriteIds = ids
+                when (val currentState = _state.value) {
+                    is ListScreenUiState.Content -> {
+                        _state.value = currentState.copy(
+                            items = currentState.items.map { it.copy(isFavorite = it.id in ids) }
+                        )
+                    }
+
+                    is ListScreenUiState.Error -> {}
+                    is ListScreenUiState.Loading -> {}
+                }
+            }
+        }
+    }
+
+    private fun toggleFavorite(productId: Long) {
+        viewModelScope.launch {
+            favoritesRepo.toggleFavorite(productId)
         }
     }
 
@@ -60,7 +91,7 @@ class ListScreenViewModel @AssistedInject constructor(
                         onSuccess = { data ->
                             _state.value =
                                 currentState.copy(
-                                    items = uiMapper(data.first),
+                                    items = uiMapper(data.first, favoriteIds),
                                     selectedCategory = if (data.second.firstOrNull { it.selected } != null) category else null,
                                     categoriesChips = data.second.sortedByDescending { it.selected }
                                 )
@@ -91,7 +122,7 @@ class ListScreenViewModel @AssistedInject constructor(
                         onSuccess = { data ->
                             _state.value =
                                 currentState.copy(
-                                    items = uiMapper(data),
+                                    items = uiMapper(data, favoriteIds),
                                     query = query.lowercase()
                                 )
                         },
@@ -127,7 +158,7 @@ class ListScreenViewModel @AssistedInject constructor(
                         },
                         onSuccess = { data ->
                             _state.value =
-                                currentState.copy(items = currentState.items + uiMapper(data))
+                                currentState.copy(items = currentState.items + uiMapper(data, favoriteIds))
                         },
                         onError = { _state.value = ListScreenUiState.Error }
                     )
@@ -144,12 +175,17 @@ class ListScreenViewModel @AssistedInject constructor(
         viewModelScope.launch {
             runSuspendCatching(
                 action = {
-                    networkRepo.getAllProductsPaging() to networkRepo.getCategories()
+                    Triple(
+                        networkRepo.getAllProductsPaging(),
+                        networkRepo.getCategories(),
+                        favoritesRepo.observeFavoriteIds().first()
+                    )
                 },
-                onSuccess = { dataPair ->
+                onSuccess = { (products, categories, ids) ->
+                    favoriteIds = ids
                     _state.value = ListScreenUiState.Content(
-                        items = uiMapper(dataPair.first),
-                        categoriesChips = dataPair.second.map {
+                        items = uiMapper(products, ids),
+                        categoriesChips = categories.map {
                             ChipsUiModel(
                                 name = it,
                                 selected = false

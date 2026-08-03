@@ -25,6 +25,7 @@ fun ProductsList(
     data: List<ProductPreviewUiModel>,
     showLoadingProgressBar: Boolean = false,
     onClickItemEvent: (Long) -> Unit = {},
+    onToggleFavoriteEvent: (Long) -> Unit = {},
     onListEndEvent: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -37,7 +38,11 @@ fun ProductsList(
             modifier = Modifier.fillMaxSize()
         ) {
             items(items = data, key = { it.id }) {
-                ItemListProduct(item = it, onClickItemEvent = onClickItemEvent)
+                ItemListProduct(
+                    item = it,
+                    onClickItemEvent = onClickItemEvent,
+                    onToggleFavoriteEvent = onToggleFavoriteEvent
+                )
             }
         }
 

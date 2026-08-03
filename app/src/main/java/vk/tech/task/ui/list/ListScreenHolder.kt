@@ -76,6 +76,7 @@ private fun MainState(state: ListScreenUiState.Content, obtainEvent: (ListUiEven
             data = state.items,
             showLoadingProgressBar = state.loadingNewPage,
             onClickItemEvent = { obtainEvent.invoke(ListUiEvent.NavigateToProductDetails(productId = it)) },
+            onToggleFavoriteEvent = { obtainEvent.invoke(ListUiEvent.ToggleFavorite(productId = it)) },
             onListEndEvent = { obtainEvent.invoke(ListUiEvent.AddPageInData) },
             modifier = Modifier.padding(paddingValue)
         )

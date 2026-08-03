@@ -11,7 +11,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -32,6 +37,7 @@ import vk.tech.task.ui.list.ProductPreviewUiModel
 fun ItemListProduct(
     item: ProductPreviewUiModel,
     onClickItemEvent: (Long) -> Unit = {},
+    onToggleFavoriteEvent: (Long) -> Unit = {},
 ) {
     Row(
         horizontalArrangement = Arrangement.Start,
@@ -71,7 +77,9 @@ fun ItemListProduct(
         }
 
         Column(
-            modifier = Modifier.padding(start = 10.dp)
+            modifier = Modifier
+                .padding(start = 10.dp)
+                .weight(1f)
         ) {
             Text(
                 text = item.title,
@@ -81,6 +89,14 @@ fun ItemListProduct(
                 text = item.category,
                 fontSize = 12.sp,
                 color = Color.Gray
+            )
+        }
+
+        IconButton(onClick = { onToggleFavoriteEvent.invoke(item.id) }) {
+            Icon(
+                imageVector = if (item.isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                contentDescription = "favorite",
+                tint = if (item.isFavorite) Color.Red else Color.Gray
             )
         }
     }
@@ -93,7 +109,8 @@ private fun ItemListProductPreview() {
         id = 1,
         title = "Test",
         category = "test cat",
-        imgUrl = ""
+        imgUrl = "",
+        isFavorite = true,
     )
     ItemListProduct(item = item)
 }
